@@ -54,6 +54,7 @@ data class Submission(
         }
 }
 
+/** Shown on the Rewards screen; loaded from Firestore by RewardsRepository. */
 data class Reward(val name: String, val detail: String, val cost: Int, val iconRes: Int)
 
 data class Guide(val title: String, val isVideo: Boolean, val minutes: Int, val category: String, val body: String)
@@ -62,17 +63,7 @@ data class Comment(val name: String, val text: String, val time: String)
 
 object DummyData {
 
-    const val USER_NAME = "Lennard"
-    const val USER_FULL_NAME = "Lennard Lee"
-    const val USER_EMAIL = "lennard@email.com"
-    const val REFERRAL_CODE = "LENNARD-T2T"
     const val ADDRESS = "2401 Taft Ave, Malate, Manila"
-
-    /** Simulated eco-points balance (not connected to any pay channel). */
-    var points = 1240
-
-    val monthLabels = listOf("May", "Jun", "Jul", "Aug", "Sep", "Oct")
-    val monthlyPoints = listOf(120, 200, 90, 260, 310, 380)
 
     val listings = listOf(
         Listing(1, "iPhone 11 · 64GB", 8500, "Good", "Malate, Manila", "Electronics", "Bea T.", 4.9, 41,
@@ -103,12 +94,7 @@ object DummyData {
             "Mon, Oct 05", "3:00 – 5:00 PM", "ReThread Studio, Taft", 5.8, 1.2, R.drawable.ic_shirt)
     )
 
-    val rewards = listOf(
-        Reward("GCash ₱50", "E-wallet credit", 500, R.drawable.ic_wallet),
-        Reward("Load ₱30", "Smart · Globe · DITO", 300, R.drawable.ic_sim),
-        Reward("Shopee ₱100", "Shopping voucher", 900, R.drawable.ic_cart),
-        Reward("GrabFood ₱75", "Food voucher", 700, R.drawable.ic_food)
-    )
+    // Rewards now come from Firestore (see RewardsRepository).
 
     val guides = listOf(
         Guide("How to submit your first item", true, 3, "Tutorial",

@@ -79,6 +79,22 @@
                     android:inputType="textPassword" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- Optional: a friend's referral code. Both users get bonus eco-points. -->
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:hint="Referral code (optional)"
+                app:helperText="Got a code from a friend? You both get 100 eco-points.">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etReferral"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapCharacters|textNoSuggestions" />
+            </com.google.android.material.textfield.TextInputLayout>
+
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/cbTerms"
                 android:layout_width="match_parent"

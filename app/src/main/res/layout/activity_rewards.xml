@@ -40,7 +40,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="1,240"
+                    android:text="0"
                     android:textColor="@color/white"
                     android:textSize="38sp" />
 
@@ -66,7 +66,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
-                        android:text="Simulated points for this prototype. Not linked to any real pay channel."
+                        android:text="Eco-points are simulated. Vouchers are demo codes, not real payouts."
                         android:textColor="@color/white"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -116,7 +116,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
-                        android:text="LENNARD-T2T" />
+                        android:text="Loading…" />
                 </LinearLayout>
 
                 <ImageButton
@@ -144,6 +144,29 @@
                 android:layout_marginTop="6dp"
                 android:layout_marginEnd="-6dp"
                 android:nestedScrollingEnabled="false" />
+
+            <!-- Redemption history (filled in RewardsActivity) -->
+            <TextView
+                style="@style/Text.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="My redemptions" />
+
+            <TextView
+                android:id="@+id/tvNoRedemptions"
+                style="@style/Text.Muted"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="No redemptions yet. Tap a reward above to redeem it." />
+
+            <LinearLayout
+                android:id="@+id/redemptionsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical" />
 
             <TextView
                 style="@style/Text.Section"

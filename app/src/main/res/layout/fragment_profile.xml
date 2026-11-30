@@ -85,7 +85,7 @@
                         style="@style/Text.Headline"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1,240" />
+                        android:text="0" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -137,10 +137,11 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/tvCo2"
                     style="@style/Text.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="15.6 kg" />
+                    android:text="0 kg" />
 
                 <TextView
                     style="@style/Text.Muted"
@@ -160,10 +161,11 @@
                 android:padding="16dp">
 
                 <TextView
+                    android:id="@+id/tvItems"
                     style="@style/Text.Title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="4 items" />
+                    android:text="0 items" />
 
                 <TextView
                     style="@style/Text.Muted"
@@ -191,7 +193,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:gravity="center"
-            android:text="Trash to Treasure · Prototype v1.0"
+            android:text="Trash to Treasure · v2.0"
             android:textSize="12sp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

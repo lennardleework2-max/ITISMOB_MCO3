@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -12,7 +13,7 @@ android {
         minSdk = 24
         targetSdk = 34
         versionCode = 1
-        versionName = "1.0-prototype"
+        versionName = "2.0"
     }
 
     buildTypes {
@@ -36,4 +37,14 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.fragment:fragment-ktx:1.8.2")
+
+    // Firebase. The BoM picks matching versions for every Firebase library.
+    // 33.7.0 is the last BoM line that still ships the -ktx libraries and
+    // works with our Kotlin 1.9.24; don't bump it without upgrading Kotlin.
+    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
+    implementation("com.google.firebase:firebase-auth-ktx")
+    implementation("com.google.firebase:firebase-firestore-ktx")
+
+    // Unit tests for the plain logic in data/AppLogic.kt (run: right-click app/src/test > Run Tests)
+    testImplementation("junit:junit:4.13.2")
 }

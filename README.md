@@ -1,40 +1,69 @@
-# Trash to Treasure: MOBDEVE MCO Phase 2 (Interactive Prototype, UI only)
+# Trash to Treasure: ITISMOB MCO3 (Final Application)
 
 **Group members:** Chua, Francheska Maxine · Tiburcio, Anne Beatrice · Lee, Lennard Cayden · Sarmiento, Arcie Paula Marie
 
-An Android (Kotlin + XML) prototype. Every screen is built and you can move between all of them.
-All data is dummy, in-memory data (`data/DummyData.kt`). There's no backend, AI service, courier, or payment API.
+An Android app (Kotlin + XML) for giving e-waste and fast-fashion items a second life through recycling, resale, donation and upcycling, with home pickup and eco-points rewards.
 
 ## How to run
-1. Android Studio → **File › Open** → select this `TrashToTreasure` folder.
-2. Wait for Gradle sync (it downloads Gradle 8.7, AGP 8.5.2, and SDK 34 if they're missing).
-3. Run the **app** configuration on an emulator or phone (Android 7.0 / API 24+).
+1. Android Studio → **File › Open** → select this folder.
+2. Put **`google-services.json`** in the `app/` folder (ask Lennard for it if it isn't in the repo). Without it the app won't build.
+3. **File › Sync Project with Gradle Files**.
+4. Run the **app** configuration on an emulator or phone (Android 7.0 / API 24+).
+
+## Backend: Firebase (project `TrashToTreasureMCO`, Spark/free plan)
+- **Authentication:** Email/Password.
+- **Cloud Firestore:** location `asia-southeast1`. Security rules are in [`firestore.rules`](firestore.rules); paste them into Firestore › Rules › Publish.
+- Firebase Storage needs the paid Blaze plan, so it isn't used yet.
+
+### Firestore collections
+| Collection | Fields | Owner |
+|---|---|---|
+| `users/{uid}` | uid, username, email, points, referralCode, referredBy, address, createdAt | Part 1 |
+| `users/{uid}/pointsLog/{id}` | amount (+ earned / − spent), reason, refId, balanceAfter, createdAt | Part 1 |
+| `users/{uid}/redemptions/{id}` | rewardId, rewardName, cost, code, createdAt | Part 1 |
+| `referralCodes/{CODE}` | uid | Part 1 |
+| `referrals/{newUid}` | referrerUid, newUid, claimed, createdAt, claimedAt | Part 1 |
+| `rewards/{id}` | name, detail, cost, icon, order (seeded by the app the first time Rewards opens) | Part 1 |
+| `submissions/{id}` | **userId**, **stage** (0–4), **status** ("Cancelled" when cancelled), **co2**, … | Part 3 |
+| `listings`, `orders`, `guides/{id}/comments`, `supportTickets` | see `firestore.rules` | Part 4 |
+
+Home and Profile totals read `submissions` where `userId` = the logged-in user: `stage` 4 = completed, `co2` = kg saved.
+
+## For Parts 2–4: using Part 1's code
+```kotlin
+// Who is logged in?
+val uid = UserRepository.currentUid ?: return
+
+// Give or remove eco-points (always use this, never edit "points" directly)
+PointsRepository.addPoints(uid, 80, PointsRules.REASON_SUBMISSION, submissionId)
+PointsRepository.addPoints(uid, 20, PointsRules.REASON_PURCHASE, orderId) { error ->
+    if (error != null) toast(error)
+}
+
+// Live user data (name, points, address...)
+val listener = UserRepository.listenToCurrentUser { user -> /* user?.username */ }
+// ...and in onDestroy / onDestroyView:
+listener?.remove()
+```
+
+## Unit tests
+`app/src/test/.../AppLogicTest.kt` tests validation, referral and voucher codes, the monthly chart and the eco-impact totals. Run it with right-click › **Run 'AppLogicTest'**.
 
 ## Adviser feedback applied
-- **Shipping/courier:** no Lalamove or GrabExpress integration. The user picks a date and time slot, and a generic "pickup team" collects the item. Pickup is free in the prototype.
-- **Eco-points:** simulated only. Redeeming deducts points locally and is labelled "simulated". Nothing connects to GCash or any other pay channel.
-
-## Screens (20)
-| Flow | Screens |
-|---|---|
-| Account | Welcome → Log in / Register |
-| Main tabs (bottom nav) | Home · Shop · **Submit** · Activity · Profile |
-| Marketplace | Search + category chips → Product detail → Cart → Checkout → Order placed |
-| Submit an item (4 steps) | Photos & details → AI check (dummy results) → Choose route (Recycle / Resale / Donate / Upcycle) → Book pickup → Pickup booked |
-| Tracking | Activity list (filter by status) → Item story (impact + timeline + cancel pickup) |
-| Profile | Monthly points chart · Rewards (simulated redeem, referral code) · Learn → Article/Video + comments · Help (FAQ) |
-
-Preview images of every screen are in `docs/screens/`.
+- **Shipping/courier:** no Lalamove or GrabExpress integration. The user picks a date and time slot, and a generic "pickup team" collects the item.
+- **Eco-points:** simulated only. Redeeming deducts points and shows a demo voucher code. Nothing connects to GCash or any other pay channel.
 
 ## Project structure
 ```
 app/src/main/java/com/trashtotreasure/app/
   *Activity.kt        one per screen
   fragment/           Home, Shop, Activity, Profile tabs
-  adapter/Adapters.kt RecyclerView adapters (dummy data)
-  data/               DummyData.kt, Draft.kt (submission in progress)
+  adapter/Adapters.kt RecyclerView adapters
+  data/               Firebase repositories (UserRepository, PointsRepository, ...),
+                      AppLogic.kt (testable rules), DummyData.kt (being replaced by Firestore)
 app/src/main/res/layout/   all XML layouts
+firestore.rules            Firestore security rules
 ```
 
 ## Video
-Put the screen recording in `video/`. In the Android Emulator, use **⋮ › Record and Playback**, or run `adb shell screenrecord /sdcard/demo.mp4`.
+Put the demo recording in `video/`. In the Android Emulator, use **⋮ › Record and Playback**, or run `adb shell screenrecord /sdcard/demo.mp4`.
