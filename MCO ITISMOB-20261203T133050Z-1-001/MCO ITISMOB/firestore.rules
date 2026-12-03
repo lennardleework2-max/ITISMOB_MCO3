@@ -1,0 +1,118 @@
+rules_version = '2';
+
+// Trash to Treasure: Firestore security rules.
+// HOW TO PUBLISH: Firebase console > Firestore > Rules tab > replace everything
+// with this file > Publish.
+// BEFORE publishing: open the app's Rewards screen once (seeds the "rewards"
+// collection) and make sure Part 4 has seeded "listings" and "guides".
+// After publishing, those collections are read-only from the app.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ---------- Part 1: accounts, points, rewards ----------
+
+    // Each user can only read and change their own profile.
+    match /users/{uid} {
+      allow read, create, update: if isUser(uid);
+      allow delete: if false;
+
+      // Points history and redemptions: own data only, never edited afterwards.
+      match /pointsLog/{entryId} {
+        allow read, create: if isUser(uid);
+        allow update, delete: if false;
+      }
+      match /redemptions/{redemptionId} {
+        allow read, create: if isUser(uid);
+        allow update, delete: if false;
+      }
+    }
+
+    // Referral code -> uid. Anyone can look up a single code (needed on the
+    // Register screen before logging in), but nobody can list all codes.
+    match /referralCodes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // referrals/{newUid}: created by the NEW user at register; the inviter may only
+    // flip "claimed" from false to true when collecting the bonus.
+    match /referrals/{newUid} {
+      allow create: if isUser(newUid)
+        && request.resource.data.newUid == newUid
+        && request.resource.data.referrerUid != newUid
+        && request.resource.data.claimed == false
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid));
+      allow read: if signedIn()
+        && (resource.data.referrerUid == request.auth.uid || resource.data.newUid == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.referrerUid == request.auth.uid
+        && resource.data.claimed == false
+        && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
+      allow delete: if false;
+    }
+
+    // Rewards catalog: everyone signed in can read it; only the console can change it.
+    match /rewards/{rewardId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- Parts 2-4 (adjust with each part's owner if needed) ----------
+
+    // Submissions (Part 3): only the owner (userId) can see and change them.
+    // The owner can't hand an item to someone else, and stage must stay 0-4.
+    // (The "Demo: advance status" button is an owner update; a real app would do it from an admin.)
+    match /submissions/{submissionId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.stage is int
+        && request.resource.data.stage <= 1
+        && request.resource.data.pointsAwarded == false;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.stage is int
+        && request.resource.data.stage >= 0 && request.resource.data.stage <= 4;
+      allow delete: if false; // cancelling sets status "Cancelled" instead
+    }
+
+    // Marketplace listings: anyone signed in can browse; sellers manage their own.
+    match /listings/{listingId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // Orders: only the buyer.
+    match /orders/{orderId} {
+      allow read, update: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Learn content: read-only; comments are public to users, editable by their author.
+    match /guides/{guideId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+        allow update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // Support tickets (Help screen): only the sender.
+    match /supportTickets/{ticketId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}

@@ -65,10 +65,22 @@ service cloud.firestore {
 
     // ---------- Parts 2-4 (adjust with each part's owner if needed) ----------
 
-    // Submissions: only the owner (userId) can see and change them.
+    // Submissions (Part 3): only the owner (userId) can see and change them.
+    // The owner can't hand an item to someone else, and stage must stay 0-4.
+    // (The "Demo: advance status" button is an owner update; a real app would do it from an admin.)
     match /submissions/{submissionId} {
-      allow read, update, delete: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.stage is int
+        && request.resource.data.stage <= 1
+        && request.resource.data.pointsAwarded == false;
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.stage is int
+        && request.resource.data.stage >= 0 && request.resource.data.stage <= 4;
+      allow delete: if false; // cancelling sets status "Cancelled" instead
     }
 
     // Marketplace listings: anyone signed in can browse; sellers manage their own.

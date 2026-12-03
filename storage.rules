@@ -1,0 +1,22 @@
+rules_version = '2';
+
+// Trash to Treasure: Firebase Storage security rules (Part 2: submission photos).
+// HOW TO PUBLISH: Firebase console > Storage > Rules tab > replace everything > Publish.
+// Photos live at submissions/{uid}/{draftId}/photo_{n}.jpg
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /submissions/{uid}/{draftId}/{fileName} {
+      // Only the owner can read through the SDK. (Download URLs saved in Firestore
+      // carry their own token, so Item Story and the shop can still show the photos.)
+      allow read: if request.auth != null && request.auth.uid == uid;
+
+      // Only the owner can upload, only images, max 5 MB each.
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "listings": {
+    "iphone-13-pro": {
+      "name": "iPhone 13 Pro",
+      "price": 16500,
+      "condition": "Good",
+      "location": "Malate, Manila",
+      "category": "Electronics",
+      "seller": "Metro Device Reuse",
+      "rating": 4.9,
+      "sales": 41,
+      "featured": true,
+      "imageUrl": "https://cdn.dummyjson.com/product-images/smartphones/iphone-13-pro/1.webp",
+      "description": "128 GB phone with minor scuffs on the frame. Includes a charging cable. Photo is representative."
+    },
+    "check-shirt": {
+      "name": "Blue and Black Check Shirt",
+      "price": 490,
+      "condition": "Like new",
+      "location": "Quezon City",
+      "category": "Clothing",
+      "seller": "Second Stitch",
+      "rating": 4.8,
+      "sales": 27,
+      "featured": false,
+      "imageUrl": "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
+      "description": "Long-sleeve button-down in size M, worn twice. Photo is representative."
+    },
+    "airpods-max": {
+      "name": "AirPods Max · Silver",
+      "price": 12900,
+      "condition": "Good",
+      "location": "Makati",
+      "category": "Electronics",
+      "seller": "Metro Device Reuse",
+      "rating": 4.7,
+      "sales": 18,
+      "featured": false,
+      "imageUrl": "https://cdn.dummyjson.com/product-images/mobile-accessories/apple-airpods-max-silver/1.webp",
+      "description": "Wireless over-ear headphones with a charging cable and case. Photo is representative."
+    },
+    "upcycled-tote": {
+      "name": "Upcycled Tote Bag",
+      "price": 380,
+      "condition": "New",
+      "location": "Taft, Manila",
+      "category": "Upcycled",
+      "seller": "ReThread Studio",
+      "rating": 5.0,
+      "sales": 64,
+      "featured": true,
+      "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Upcycled_Tote_Bag_%2828748428697%29.jpg/500px-Upcycled_Tote_Bag_%2828748428697%29.jpg",
+      "description": "Tote made with reclaimed fabric. Representative photo by Delta News Hub, CC BY 2.0."
+    },
+    "dell-xps-13": {
+      "name": "Dell XPS 13 Laptop",
+      "price": 14500,
+      "condition": "Fair",
+      "location": "Dasmariñas, Cavite",
+      "category": "Electronics",
+      "seller": "Circuit Reuse",
+      "rating": 4.6,
+      "sales": 9,
+      "featured": false,
+      "imageUrl": "https://cdn.dummyjson.com/product-images/laptops/new-dell-xps-13-9300-laptop/1.webp",
+      "description": "Working laptop with light wear, 8 GB RAM, and a 256 GB SSD. Charger included. Photo is representative."
+    },
+    "black-evening-dress": {
+      "name": "Black Evening Dress",
+      "price": 780,
+      "condition": "Like new",
+      "location": "Pasig",
+      "category": "Clothing",
+      "seller": "Second Stitch",
+      "rating": 4.9,
+      "sales": 33,
+      "featured": false,
+      "imageUrl": "https://cdn.dummyjson.com/product-images/womens-dresses/black-women's-gown/1.webp",
+      "description": "Black dress in size M, worn once to an event. Photo is representative."
+    }
+  },
+  "guides": {
+    "recycle-electronics": {
+      "title": "How to recycle old electronics",
+      "category": "E-waste",
+      "minutes": 8,
+      "order": 1,
+      "featured": true,
+      "videoUrl": "https://www.youtube.com/watch?v=_VDNoF25WKA",
+      "body": "Check which electronics your local recycler accepts before dropping them off. Back up your files, sign out of your accounts, and reset phones or computers before passing them on. Watch the video for a look inside an electronics recycling facility."
+    },
+    "what-counts-as-ewaste": {
+      "title": "What counts as e-waste?",
+      "category": "E-waste",
+      "minutes": 2,
+      "order": 2,
+      "featured": false,
+      "body": "Old phones, chargers, laptops, headphones and small appliances are common examples of electronic waste. Before taking them in, find out which devices and accessories the collection location accepts. Keep device data private by removing SIM cards and erasing stored files."
+    },
+    "clothes-second-life": {
+      "title": "Give clothes a second life",
+      "category": "Fashion",
+      "minutes": 2,
+      "order": 3,
+      "featured": false,
+      "body": "Start by sorting clean clothes by condition. Repair small tears or loose buttons. Pass on items that can still be worn, then look for ways to turn worn fabric into cleaning rags or patches."
+    },
+    "tshirt-tote": {
+      "title": "Make a tote bag from an old shirt",
+      "category": "Upcycling",
+      "minutes": 6,
+      "order": 4,
+      "featured": false,
+      "videoUrl": "https://www.youtube.com/watch?v=ff9iFON_u7k",
+      "body": "Find a clean T-shirt you no longer wear, then follow the library's video to turn it into a reusable bag without sewing. Start with a sturdy shirt and check that the bottom is secure before using the bag."
+    }
+  }
+}

@@ -1,0 +1,120 @@
+rules_version = '2';
+
+// Trash to Treasure: Firestore security rules.
+// HOW TO PUBLISH: Firebase console > Firestore > Rules tab > replace everything
+// with this file > Publish.
+// Use tools/seed_catalog.py to seed listings and guides with an editor account.
+// Open the Rewards screen once before publishing to seed the existing rewards catalog.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isUser(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // ---------- Part 1: accounts, points, rewards ----------
+
+    // Each user can only read and change their own profile.
+    match /users/{uid} {
+      allow read, create, update: if isUser(uid);
+      allow delete: if false;
+
+      // Points history and redemptions: own data only, never edited afterwards.
+      match /pointsLog/{entryId} {
+        allow read, create: if isUser(uid);
+        allow update, delete: if false;
+      }
+      match /redemptions/{redemptionId} {
+        allow read, create: if isUser(uid);
+        allow update, delete: if false;
+      }
+    }
+
+    // Referral code -> uid. Anyone can look up a single code (needed on the
+    // Register screen before logging in), but nobody can list all codes.
+    match /referralCodes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // referrals/{newUid}: created by the NEW user at register; the inviter may only
+    // flip "claimed" from false to true when collecting the bonus.
+    match /referrals/{newUid} {
+      allow create: if isUser(newUid)
+        && request.resource.data.newUid == newUid
+        && request.resource.data.referrerUid != newUid
+        && request.resource.data.claimed == false
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.referrerUid));
+      allow read: if signedIn()
+        && (resource.data.referrerUid == request.auth.uid || resource.data.newUid == request.auth.uid);
+      allow update: if signedIn()
+        && resource.data.referrerUid == request.auth.uid
+        && resource.data.claimed == false
+        && request.resource.data.claimed == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['claimed', 'claimedAt']);
+      allow delete: if false;
+    }
+
+    // Rewards catalog: everyone signed in can read it; only the console can change it.
+    match /rewards/{rewardId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- Parts 2-4 (adjust with each part's owner if needed) ----------
+
+    // Submissions: only the owner (userId) can see and change them.
+    match /submissions/{submissionId} {
+      allow read, update, delete: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+    }
+
+    // Marketplace listings: anyone signed in can browse; sellers manage their own.
+    match /listings/{listingId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.sellerId == request.auth.uid;
+      allow update, delete: if signedIn() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // Orders: only the buyer.
+    match /orders/{orderId} {
+      allow read, update: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // Learn content: read-only; comments are public to users, editable by their author.
+    match /guides/{guideId} {
+      allow read: if signedIn();
+      allow write: if false;
+      match /comments/{commentId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && exists(/databases/$(database)/documents/guides/$(guideId))
+          && request.resource.data.keys().hasOnly(['userId', 'username', 'text', 'createdAt'])
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.username == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // Support tickets (Help screen): only the sender.
+    match /supportTickets/{ticketId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['userId', 'message', 'status', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Open'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.message is string
+        && request.resource.data.message.size() > 0
+        && request.resource.data.message.size() <= 2000;
+      allow update, delete: if false;
+    }
+  }
+}
